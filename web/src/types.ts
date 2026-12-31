@@ -119,6 +119,8 @@ export interface ProgressState {
   percent: number;
   secondsRead: number;
   bookmarks: Bookmark[];
+  readSections?: string[];
+  unreadSections?: string[];
   updatedAt?: number;
   /** manually marked as finished by the reader */
   done?: boolean;

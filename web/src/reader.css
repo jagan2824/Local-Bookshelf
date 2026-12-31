@@ -200,7 +200,10 @@ html:has(.reader-app[data-theme='contrast']) { background: #000000; color-scheme
 .reader-sidebar-body { flex: 1; overflow: auto; min-height: 0; padding: 10px 11px; overscroll-behavior: contain; }
 .reader-chapter-list, .reader-section-list, .reader-bookmarks ul { margin: 0; padding: 0; list-style: none; }
 
+.reader-chapter-row { display: flex; align-items: flex-start; gap: 2px; }
 .reader-chapter-link {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
@@ -218,11 +221,18 @@ html:has(.reader-app[data-theme='contrast']) { background: #000000; color-scheme
   cursor: pointer;
 }
 .reader-chapter-link.current { color: var(--text); background: var(--accent-soft); font-weight: 650; }
-.reader-chapter-link:hover, .reader-section-list button:hover { background: var(--surface3); }
+.reader-chapter-link:hover, .reader-section-link:hover, .reader-mark-button:hover { background: var(--surface3); }
 .reader-chapter-index, .reader-chapter-link small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.reader-mark-button { flex: 0 0 auto; width: 28px; height: 35px; padding: 0; border: 0; border-radius: 5px; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.reader-mark-button.section { width: 24px; height: 26px; }
+.mark-box { width: 17px; height: 17px; border: 1.5px solid var(--border2); border-radius: 4px; display: grid; place-items: center; color: transparent; background: transparent; transition: background .15s, border-color .15s, color .15s; }
+.reader-mark-button.section .mark-box { width: 14px; height: 14px; border-radius: 3px; }
+.reader-mark-button:hover .mark-box { border-color: var(--accent); }
+.reader-mark-button.read .mark-box { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.reader-section-row { display: flex; align-items: center; gap: 2px; }
 .reader-section-list { margin: 4px 2px 6px 16px; border-left: 1px solid var(--border2); }
-.reader-section-list button { width: 100%; padding: 6px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); text-align: left; font-size: 11px; line-height: 1.3; cursor: pointer; }
-.reader-section-list button[aria-current='location'] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+.reader-section-link { flex: 1; min-width: 0; width: 100%; padding: 6px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); text-align: left; font-size: 11px; line-height: 1.3; cursor: pointer; }
+.reader-section-link[aria-current='location'] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 .reader-section-list .depth-3 { margin-left: 8px; }
 .reader-section-list .depth-4 { margin-left: 16px; }
 .reader-bookmarks { padding: 3px 5px; color: var(--muted); }

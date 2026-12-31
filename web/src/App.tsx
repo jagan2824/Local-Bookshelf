@@ -79,6 +79,8 @@ interface ProgRef {
   percent: number;
   secondsRead: number;
   bookmarks: BookmarkType[];
+  readSections: string[];
+  unreadSections: string[];
   updatedAt?: number;
   done?: boolean;
   completedAt?: number;
@@ -93,6 +95,8 @@ function coerceRec(chapterId: string, v: any): ProgRef {
     percent: Math.max(0, Math.min(100, Number(v?.percent) || 0)),
     secondsRead: Math.max(0, Number(v?.secondsRead) || 0),
     bookmarks: Array.isArray(v?.bookmarks) ? v.bookmarks : [],
+    readSections: Array.isArray(v?.readSections) ? v.readSections.filter((id: unknown) => typeof id === 'string') : [],
+    unreadSections: Array.isArray(v?.unreadSections) ? v.unreadSections.filter((id: unknown) => typeof id === 'string') : [],
     done: !!v?.done,
     completedAt: v?.done && v?.completedAt ? Number(v.completedAt) : undefined,
   };
@@ -196,6 +200,8 @@ export default function App({ bookId }: { bookId: string }) {
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [progressPct, setProgressPct] = useState(0);
   const [bookmarks, setBookmarks] = useState<BookmarkType[]>([]);
+  const [readSections, setReadSections] = useState<string[]>([]);
+  const [unreadSections, setUnreadSections] = useState<string[]>([]);
   const [searchItems, setSearchItems] = useState<SearchItem[]>([]);
   const [words, setWords] = useState(0);
   const [ready, setReady] = useState(false);
@@ -222,6 +228,8 @@ export default function App({ bookId }: { bookId: string }) {
     percent: 0,
     secondsRead: 0,
     bookmarks: [],
+    readSections: [],
+    unreadSections: [],
   });
 
   const chapters: Chapter[] = book?.chapters || [];
@@ -296,6 +304,8 @@ export default function App({ bookId }: { bookId: string }) {
         percent: v.percent,
         secondsRead: v.secondsRead,
         bookmarks: v.bookmarks,
+        readSections: v.readSections || [],
+        unreadSections: v.unreadSections || [],
         done: !!v.done,
         completedAt: v.completedAt,
       };
@@ -309,6 +319,8 @@ export default function App({ bookId }: { bookId: string }) {
       percent: cur.percent,
       secondsRead: cur.secondsRead,
       bookmarks: cur.bookmarks,
+      readSections: cur.readSections || [],
+      unreadSections: cur.unreadSections || [],
       done: !!cur.done,
       completedAt: cur.completedAt,
       byChapter: by,
@@ -383,6 +395,8 @@ export default function App({ bookId }: { bookId: string }) {
       percent: saved?.percent || 0,
       secondsRead: saved?.secondsRead || 0,
       bookmarks: saved?.bookmarks || [],
+      readSections: saved?.readSections || [],
+      unreadSections: saved?.unreadSections || [],
       done: !!saved?.done,
       completedAt: saved?.completedAt,
     };
@@ -390,6 +404,8 @@ export default function App({ bookId }: { bookId: string }) {
     progRef.current = rec;
     setIsDone(!!rec.done);
     setBookmarks(rec.bookmarks);
+    setReadSections(rec.readSections);
+    setUnreadSections(rec.unreadSections);
     setProgressPct(rec.percent);
     setActiveBlockId(rec.activeBlockId);
     let sec: string | null = sections.length ? sections[0].blockId : null;
@@ -644,29 +660,55 @@ export default function App({ bookId }: { bookId: string }) {
     [chapter, switchChapter],
   );
 
-  const toggleChapterDone = useCallback(() => {
-    const pr = progRef.current;
-    if (!pr.chapterId) return;
-    const next = !pr.done;
-    pr.done = next;
-    pr.completedAt = next ? Date.now() : undefined;
-    if (next && pr.percent < 100) {
-      pr.percent = 100;
-      setProgressPct(100);
-    }
-    setIsDone(next);
-    if (!next) {
-      // undo: fall back to scroll-derived progress
+  const toggleChapterRead = useCallback((chapterId: string, _currentlyRead?: boolean) => {
+    if (!book) return;
+    const target = book.chapters.find((entry) => entry.id === chapterId);
+    if (!target) return;
+    const existing = libraryRef.current[chapterId];
+    const rec: ProgRef = existing || coerceRec(chapterId, { chapterId });
+    const next = !rec.done;
+    rec.done = next;
+    rec.completedAt = next ? Date.now() : undefined;
+    if (next) rec.percent = 100;
+    else if (chapterId === chapter?.id) {
       const { cum, total } = metaRef.current;
-      const readBlocks = clamp(pr.furthestIndex, 0, cum.length);
-      const pct = Math.min(100, Math.round(((readBlocks > 0 ? cum[readBlocks - 1] : 0) / total) * 100));
-      pr.percent = pct;
-      setProgressPct(pct);
+      const readBlocks = clamp(rec.furthestIndex, 0, cum.length);
+      rec.percent = Math.min(100, Math.round(((readBlocks > 0 ? cum[readBlocks - 1] : 0) / total) * 100));
+    } else {
+      const blockCount = target.blocks?.length || 0;
+      rec.percent = blockCount ? Math.min(99, Math.round((rec.furthestIndex / blockCount) * 100)) : 0;
+    }
+    libraryRef.current[chapterId] = rec;
+    if (chapterId === chapter?.id) {
+      progRef.current = rec;
+      setIsDone(next);
+      setProgressPct(rec.percent);
     }
     dirtyRef.current = false;
     saveProgress(bookId, snapshot());
-    showToast(next ? 'Marked as complete' : 'Completion cleared');
-  }, [bookId, showToast, snapshot]);
+    showToast(next ? `Marked “${target.title}” as read` : `Marked “${target.title}” as unread`);
+  }, [book, chapter?.id, bookId, snapshot, showToast]);
+
+  const toggleSectionRead = useCallback((blockId: string, currentlyRead: boolean) => {
+    const pr = progRef.current;
+    if (!pr.chapterId) return;
+    const read = new Set(pr.readSections || []);
+    const unread = new Set(pr.unreadSections || []);
+    if (currentlyRead) {
+      read.delete(blockId);
+      unread.add(blockId);
+    } else {
+      unread.delete(blockId);
+      read.add(blockId);
+    }
+    pr.readSections = [...read];
+    pr.unreadSections = [...unread];
+    setReadSections(pr.readSections);
+    setUnreadSections(pr.unreadSections);
+    dirtyRef.current = false;
+    saveProgress(bookId, snapshot());
+    showToast(currentlyRead ? 'Topic marked as unread' : 'Topic marked as read');
+  }, [bookId, snapshot, showToast]);
 
   const toggleBookmark = useCallback(() => {
     const pr = progRef.current;
@@ -942,6 +984,8 @@ export default function App({ bookId }: { bookId: string }) {
           bookmarks={bookmarks}
           chapterPercents={chapterPercents}
           chapterDone={chapterDone}
+          readSections={readSections}
+          unreadSections={unreadSections}
           stats={bookStats}
           quizProgress={quizProgress}
           hasQuiz={!!quizzes[chapter.id]}
@@ -950,6 +994,8 @@ export default function App({ bookId }: { bookId: string }) {
           onNavigate={navigateTo}
           onRemoveBookmark={removeBookmark}
           onSelectChapter={switchChapter}
+          onToggleChapterRead={toggleChapterRead}
+          onToggleSectionRead={toggleSectionRead}
         />
       )}
 
@@ -1015,8 +1061,8 @@ export default function App({ bookId }: { bookId: string }) {
               <div>
                 {nextChapter ? <><span>Up next</span><strong>{nextChapter.title}</strong></> : <strong>End of book</strong>}
               </div>
-              <button className={`btn-ghost small ${isDone ? 'done-on' : ''}`} onClick={toggleChapterDone}>
-                <CheckCircle2 size={15} /> {isDone ? 'Completed' : 'Mark complete'}
+              <button className={`btn-ghost small ${isDone ? 'done-on' : ''}`} onClick={() => toggleChapterRead(chapter.id)}>
+                <CheckCircle2 size={15} /> {isDone ? 'Marked as read' : 'Mark chapter as read'}
               </button>
               {nextChapter && <button className="btn-primary small" onClick={() => switchChapter(nextChapter.id)}>
                 Next <ArrowRight size={15} />

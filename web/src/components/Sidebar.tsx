@@ -15,6 +15,8 @@ interface Props {
   bookmarks: Bookmark[];
   chapterPercents: Record<string, number>;
   chapterDone: Record<string, boolean>;
+  readSections: string[];
+  unreadSections: string[];
   stats: ReadingStats;
   quizProgress: QuizProgress;
   hasQuiz: boolean;
@@ -23,12 +25,14 @@ interface Props {
   onNavigate: (blockId: string) => void;
   onRemoveBookmark: (blockId: string) => void;
   onSelectChapter: (chapterId: string) => void;
+  onToggleChapterRead: (chapterId: string, currentlyRead?: boolean) => void;
+  onToggleSectionRead: (blockId: string, currentlyRead: boolean) => void;
 }
 
 export function Sidebar({
   open, onClose, book, chapter, sections, activeSecId, percent, furthestIndex, bookmarks,
-  chapterPercents, chapterDone, stats, quizProgress, hasQuiz, hasQuizzes,
-  onOpenDashboard, onNavigate, onRemoveBookmark, onSelectChapter,
+  chapterPercents, chapterDone, readSections, unreadSections, stats, quizProgress, hasQuiz, hasQuizzes,
+  onOpenDashboard, onNavigate, onRemoveBookmark, onSelectChapter, onToggleChapterRead, onToggleSectionRead,
 }: Props) {
   const [view, setView] = useState<'contents' | 'bookmarks'>('contents');
   const sidebar = useRef<HTMLElement>(null);
@@ -113,27 +117,55 @@ export function Sidebar({
                   const current = entry.id === chapter.id;
                   const pct = current ? percent : chapterPercents[entry.id] || 0;
                   const done = !!chapterDone[entry.id];
+                  const chapterRead = done || pct >= 100;
+                  const chapterReadTitle = done ? 'Mark chapter as unread' : chapterRead ? 'Chapter read' : 'Mark chapter as read';
                   return (
                     <li key={entry.id}>
-                      <button type="button" className={`reader-chapter-link ${current ? 'current' : ''}`}
-                        ref={current ? activeChapter : undefined}
-                        aria-current={current ? 'location' : undefined}
-                        onClick={() => { onSelectChapter(entry.id); closeOnMobile(); }}>
-                        <span className="reader-chapter-index">{entry.number}</span>
-                        <span>{entry.title}</span>
-                        {done ? <Check size={13} /> : pct > 0 ? <small>{pct}%</small> : current ? <ChevronRight size={13} /> : null}
-                      </button>
+                      <div className="reader-chapter-row">
+                        <button type="button" className={`reader-chapter-link ${current ? 'current' : ''}`}
+                          ref={current ? activeChapter : undefined}
+                          aria-current={current ? 'location' : undefined}
+                          onClick={() => { onSelectChapter(entry.id); closeOnMobile(); }}>
+                          <span className="reader-chapter-index">{entry.number}</span>
+                          <span>{entry.title}</span>
+                          {!chapterRead && pct > 0 ? <small>{pct}%</small> : !chapterRead && current ? <ChevronRight size={13} /> : null}
+                        </button>
+                        <button type="button"
+                          className={`reader-mark-button chapter ${chapterRead ? 'read' : ''}`}
+                          aria-pressed={chapterRead}
+                          aria-label={chapterReadTitle}
+                          title={chapterReadTitle}
+                          onClick={() => onToggleChapterRead(entry.id, chapterRead)}>
+                          <span className="mark-box">{chapterRead && <Check size={13} />}</span>
+                        </button>
+                      </div>
                       {current && sections.length > 0 && (
                         <ol className="reader-section-list">
-                          {sections.map((section) => (
-                            <li key={section.blockId} className={`depth-${section.level}`}>
-                              <button type="button" aria-current={section.blockId === activeSecId ? 'location' : undefined}
-                                onClick={() => go(section.blockId)}>
-                                {section.text}
-                                {section.blockIndex <= furthestIndex && <span className="sr-only"> (reached)</span>}
-                              </button>
-                            </li>
-                          ))}
+                          {sections.map((section) => {
+                            const isRead = !unreadSections.includes(section.blockId)
+                              && (readSections.includes(section.blockId) || section.blockIndex <= furthestIndex);
+                            const title = isRead ? 'Mark topic as unread' : 'Mark topic as read';
+                            return (
+                              <li key={section.blockId} className={`depth-${section.level}`}>
+                                <div className="reader-section-row">
+                                  <button type="button" className="reader-section-link"
+                                    aria-current={section.blockId === activeSecId ? 'location' : undefined}
+                                    onClick={() => go(section.blockId)}>
+                                    {section.text}
+                                    {section.blockIndex <= furthestIndex && <span className="sr-only"> (reached)</span>}
+                                  </button>
+                                  <button type="button"
+                                    className={`reader-mark-button section ${isRead ? 'read' : ''}`}
+                                    aria-pressed={isRead}
+                                    aria-label={`${title}: ${section.text}`}
+                                    title={title}
+                                    onClick={() => onToggleSectionRead(section.blockId, isRead)}>
+                                    <span className="mark-box">{isRead && <Check size={11} />}</span>
+                                  </button>
+                                </div>
+                              </li>
+                            );
+                          })}
                         </ol>
                       )}
                     </li>
