@@ -211,6 +211,8 @@ export default function App({ bookId }: { bookId: string }) {
   const [dashboardOpen, setDashboardOpen] = useState(false);
   const [pendingQuizScroll, setPendingQuizScroll] = useState<string | null>(null);
   const [audioPercent, setAudioPercent] = useState<number | null>(null);
+  const [pendingContinue, setPendingContinue] = useState<string | null>(null);
+  const autoStartChapterRef = useRef<string | null>(null);
   const quizProgressRef = useRef<QuizProgress>({});
 
   const articleRef = useRef<HTMLElement>(null);
@@ -286,11 +288,21 @@ export default function App({ bookId }: { bookId: string }) {
   }, [blocks]);
   sectionsRef.current = sections;
 
+  const handleNarrationEnd = useCallback(() => {
+    if (!book || !chapter) return;
+    const index = book.chapters.findIndex((entry) => entry.id === chapter.id);
+    const next = book.chapters[index + 1];
+    if (!next) return;
+    autoStartChapterRef.current = next.id;
+    setPendingContinue(next.id);
+  }, [book, chapter]);
+
   const tts = useTts(
     () => articleRef.current,
     () => chapter?.id || null,
     settings.followTts,
     bookId,
+    handleNarrationEnd,
   );
 
   const snapshot = useCallback(() => {
@@ -740,6 +752,23 @@ export default function App({ bookId }: { bookId: string }) {
     const el = progRef.current.activeBlockId ? document.getElementById(`block-${progRef.current.activeBlockId}`) : null;
     tts.startFromElement(el);
   }, [tts]);
+
+  // After read-aloud finishes a chapter, switch to the next one automatically.
+  useEffect(() => {
+    if (!pendingContinue) return;
+    const target = pendingContinue;
+    setPendingContinue(null);
+    switchChapter(target);
+  }, [pendingContinue, switchChapter]);
+
+  // Once the next chapter is rendered, continue narration from its beginning.
+  useEffect(() => {
+    if (!ready || !chapter || autoStartChapterRef.current !== chapter.id) return;
+    autoStartChapterRef.current = null;
+    showToast(`Continuing narration: ${chapter.title}`);
+    const first = articleRef.current?.querySelector<HTMLElement>('.prose > [data-bid]') || null;
+    tts.startFromElement(first);
+  }, [ready, chapter, tts, showToast]);
 
   // --- keyboard shortcuts ------------------------------------------------------
   useEffect(() => {

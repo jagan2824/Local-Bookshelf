@@ -56,7 +56,10 @@ export function useTts(
   getChapterId: () => string | null,
   initialFollow = true,
   bookId = BUILTIN_BOOK,
+  onChapterEnd?: () => void,
 ): TtsController {
+  const onChapterEndRef = useRef(onChapterEnd);
+  onChapterEndRef.current = onChapterEnd;
   const [status, setStatus] = useState<TtsPlayState>('idle');
   const [units, setUnits] = useState<TtsUnit[]>([]);
   const [index, setIndex] = useState(0);
@@ -146,8 +149,9 @@ export function useTts(
   const highlightUnit = useCallback(
     (unit: TtsUnit) => {
       clearHighlight();
+      let range: Range | null = null;
       try {
-        const range = rangeFromOffsets(unit.el, unit.start, unit.end);
+        range = rangeFromOffsets(unit.el, unit.start, unit.end);
         const h = (CSS as any).highlights;
         if (range && unit.end > unit.start && h && typeof (window as any).Highlight === 'function') {
           const hl = new (window as any).Highlight(range);
@@ -160,10 +164,25 @@ export function useTts(
       activeElRef.current = unit.el;
       if (followRef.current) {
         try {
-          // For manifest units the element is the whole block; scroll only when needed
-          const r = unit.el.getBoundingClientRect();
-          if (r.top < 80 || r.bottom > window.innerHeight - 140) {
-            unit.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // Follow the exact sentence/segment rect, not just the whole block; keep it above the floating player.
+          const rects = range
+            ? Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0)
+            : [];
+          let top: number;
+          let bottom: number;
+          if (rects.length) {
+            top = Math.min(...rects.map((rect) => rect.top));
+            bottom = Math.max(...rects.map((rect) => rect.bottom));
+          } else {
+            const rect = unit.el.getBoundingClientRect();
+            top = rect.top;
+            bottom = rect.bottom;
+          }
+          const topLimit = 82;
+          const bottomLimit = window.innerHeight - 196;
+          if (top < topLimit || bottom > bottomLimit) {
+            const target = window.scrollY + top - Math.max(110, window.innerHeight * 0.34);
+            window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
           }
         } catch {
           /* noop */
@@ -345,6 +364,7 @@ export function useTts(
   const finish = useCallback(() => {
     clearHighlight();
     updateStatus('idle');
+    onChapterEndRef.current?.();
   }, [clearHighlight, updateStatus]);
 
   endedRef.current = () => {

@@ -1,5 +1,5 @@
 import {
-  Crosshair,
+  ArrowDownToLine,
   LoaderCircle,
   Pause,
   Play,
@@ -105,15 +105,15 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
               title="Jump to the paragraph being read (J)"
               aria-label="Jump to current paragraph"
             >
-              <Crosshair size={16} />
+              <LocateFixed size={16} />
             </button>
             <button
               className={`tp-btn small ${follow ? 'on' : ''}`}
               onClick={() => tts.setFollow(!follow)}
-              title={follow ? 'Auto-scroll is on' : 'Auto-scroll is off'}
+              title={follow ? 'Auto-scroll is on — following current sentence' : 'Auto-scroll is off'}
               aria-label="Toggle auto-scroll"
             >
-              <LocateFixed size={16} />
+              <ArrowDownToLine size={16} />
             </button>
             <button className="tp-btn small" onClick={tts.stop} title="Stop reading" aria-label="Stop reading">
               <Square size={14} fill="currentColor" />
