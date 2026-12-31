@@ -78,6 +78,17 @@ The repository contains only source code. The following are in `.gitignore` and 
 2. Open the shelf and click a cover to read.
 3. Open **Settings** to switch themes, check reading/narration progress, or manage audio generation.
 
+### Read-aloud shortcuts
+
+- `Space` — pass to the next sentence while listening
+- `Shift+Space` — go back one sentence
+- `P` — start read-aloud or toggle play/pause
+- `J` — jump/scroll to the paragraph currently being read aloud
+- `Ctrl/⌘+K` — search in chapter
+- `Esc` — close dialogs or panels
+
+The floating player also has a **Jump to current paragraph** button beside the auto-scroll toggle.
+
 ## Configuration
 
 | Environment variable | Default | Purpose |

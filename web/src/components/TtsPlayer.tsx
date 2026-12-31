@@ -1,4 +1,5 @@
 import {
+  Crosshair,
   LoaderCircle,
   Pause,
   Play,
@@ -34,13 +35,13 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
         </div>
         <div className="tts-main">
           <div className="tts-controls">
-            <button className="tp-btn" onClick={tts.prev} title="Previous sentence" aria-label="Previous sentence">
+            <button className="tp-btn" onClick={tts.prev} title="Previous sentence (Shift+Space)" aria-label="Previous sentence">
               <SkipBack size={17} />
             </button>
             <button
               className="tp-play"
               onClick={tts.toggle}
-              title={playing ? 'Pause' : 'Play / pause'}
+              title={playing ? 'Pause (P)' : 'Play / pause (P)'}
               aria-label={playing ? 'Pause' : 'Play'}
             >
               {status === 'preparing' ? (
@@ -51,7 +52,7 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
                 <Play size={20} fill="currentColor" />
               )}
             </button>
-            <button className="tp-btn" onClick={tts.next} title="Next sentence" aria-label="Next sentence">
+            <button className="tp-btn" onClick={tts.next} title="Next sentence — pass (Space)" aria-label="Next sentence">
               <SkipForward size={17} />
             </button>
           </div>
@@ -74,6 +75,7 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
             <div className="tts-sentence" title={unit?.text || ''}>
               {error ? <span className="tts-error">{error}</span> : unit?.text || ''}
             </div>
+            <div className="tts-keys" aria-hidden="true">Space next · Shift+Space previous · P play/pause · J jump to paragraph</div>
           </div>
 
           <div className="tts-options">
@@ -97,6 +99,14 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
                 ))}
               </select>
             </label>
+            <button
+              className="tp-btn small"
+              onClick={tts.jumpToCurrent}
+              title="Jump to the paragraph being read (J)"
+              aria-label="Jump to current paragraph"
+            >
+              <Crosshair size={16} />
+            </button>
             <button
               className={`tp-btn small ${follow ? 'on' : ''}`}
               onClick={() => tts.setFollow(!follow)}

@@ -2209,6 +2209,24 @@ select {
   color: var(--danger);
   white-space: normal;
 }
+.tts-keys {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9.6px;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: .82;
+}
+.tts-jump-flash {
+  animation: ttsJumpFlash 1.2s ease;
+  border-radius: 4px;
+}
+@keyframes ttsJumpFlash {
+  0%, 35% { background: var(--hl); box-shadow: 0 0 0 5px var(--hl); }
+  100% { background: transparent; box-shadow: 0 0 0 5px transparent; }
+}
 .tts-options {
   flex: none;
   display: flex;

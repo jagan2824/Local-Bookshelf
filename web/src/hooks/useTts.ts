@@ -45,6 +45,7 @@ export interface TtsController {
   next: () => void;
   prev: () => void;
   stop: () => void;
+  jumpToCurrent: () => void;
   setVoice: (v: string) => void;
   setSpeed: (s: number) => void;
   setFollow: (f: boolean) => void;
@@ -536,6 +537,22 @@ export function useTts(
     updateStatus('idle');
   }, [cancelBrowserSpeech, clearHighlight, updateStatus]);
 
+  /** Scroll the page to the paragraph/sentence currently being read aloud. */
+  const jumpToCurrent = useCallback(() => {
+    const unit = unitsRef.current[indexRef.current];
+    const el = unit?.el;
+    if (!el) return;
+    try {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('tts-jump-flash');
+      void el.offsetWidth;
+      el.classList.add('tts-jump-flash');
+      window.setTimeout(() => el.classList.remove('tts-jump-flash'), 1200);
+    } catch {
+      /* noop */
+    }
+  }, []);
+
   const setVoice = useCallback(
     (v: string) => {
       const prevVoice = voiceRef.current;
@@ -622,6 +639,7 @@ export function useTts(
     next,
     prev,
     stop,
+    jumpToCurrent,
     setVoice,
     setSpeed,
     setFollow,

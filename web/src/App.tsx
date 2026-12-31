@@ -598,23 +598,6 @@ export default function App({ bookId }: { bookId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings]);
 
-  // --- keyboard shortcuts ------------------------------------------------------
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      if ((e.metaKey || e.ctrlKey) && k === 'k') {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      } else if (k === 'escape') {
-        if (videoOpen) setVideoOpen(false);
-        else if (lightbox) setLightbox(null);
-        else if (settingsOpen) setSettingsOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox, settingsOpen, videoOpen]);
-
   // --- actions ---------------------------------------------------------------
   const navigateTo = useCallback((blockId: string) => {
     const el = document.getElementById(`block-${blockId}`);
@@ -713,6 +696,51 @@ export default function App({ bookId }: { bookId: string }) {
     const el = progRef.current.activeBlockId ? document.getElementById(`block-${progRef.current.activeBlockId}`) : null;
     tts.startFromElement(el);
   }, [tts]);
+
+  // --- keyboard shortcuts ------------------------------------------------------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && k === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+        return;
+      }
+      if (k === 'escape') {
+        if (videoOpen) setVideoOpen(false);
+        else if (lightbox) setLightbox(null);
+        else if (settingsOpen) setSettingsOpen(false);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], dialog, .quiz-section')) return;
+      if (searchOpen || settingsOpen || dashboardOpen || lightbox || videoOpen) return;
+
+      // Space passes to the next sentence while read-aloud is active; Shift+Space goes back.
+      if (e.code === 'Space') {
+        if (tts.status === 'idle') return;
+        e.preventDefault();
+        if (e.shiftKey) tts.prev();
+        else tts.next();
+        return;
+      }
+      // P starts read-aloud or toggles play/pause.
+      if (k === 'p') {
+        e.preventDefault();
+        if (tts.status === 'idle') startListening();
+        else tts.toggle();
+        return;
+      }
+      // J scrolls to the paragraph currently being spoken.
+      if (k === 'j' && tts.status !== 'idle') {
+        e.preventDefault();
+        tts.jumpToCurrent();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox, settingsOpen, videoOpen, searchOpen, dashboardOpen, tts, startListening]);
 
   /** Click on any word → start narration from the sentence that contains it. */
   const handleProseClick = useCallback(
