@@ -1,0 +1,9 @@
+misaki==0.9.4
+spacy>=3.8,<3.9
+num2words
+phonemizer-fork
+espeakng-loader
+loguru
+soundfile>=0.12,<1
+transformers>=4.45,<5
+https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Local Bookshelf",
+  "short_name": "Bookshelf",
+  "description": "Your local reader and library for PDF and EPUB books.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f1",
+  "theme_color": "#1e332b",
+  "icons": [
+    { "src": "/app-icons/bookshelf-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app-icons/bookshelf-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

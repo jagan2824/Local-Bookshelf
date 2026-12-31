@@ -1,0 +1,13 @@
+.bookshelf-venv/
+.venv/
+__pycache__/
+*.py[cod]
+web/node_modules/
+web/dist/
+data/
+models/
+.env
+.env.*
+!.env.example
+/books/*
+!/books/.gitkeep
