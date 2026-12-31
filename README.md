@@ -4,6 +4,24 @@ A self-hosted, local-first React reading website for PDF and EPUB books. Drop yo
 
 Everything stays on your machine. Your books, converted data, downloaded voice model, and progress are ignored by Git.
 
+## Description
+
+**Local Bookshelf** is a standalone, local-first web application that turns a folder of PDF and EPUB books into a personal reading website. It combines a React bookshelf and reader interface with a FastAPI backend that extracts chapters, figures, tables, and covers from your books, tracks reading progress and quizzes, and generates offline read-aloud audio with Kokoro TTS. It is designed for readers who want the convenience of a modern reading app without uploading their library to a cloud service.
+
+## About
+
+This project is for anyone who wants to read and listen to their own book collection locally:
+
+- **Single-command setup** — clone the repo, drop books into `books/`, and run `./run.sh`.
+- **Automatic conversion** — PDFs and EPUBs are converted into structured chapter data when the library is opened.
+- **Read-aloud built in** — Kokoro TTS is downloaded on first run, and narration is generated automatically in the background. Saved audio plays from disk; the browser voice is a fallback.
+- **Modern reading UI** — 8 themes, progress bars, pages left, chapters completed, reading time estimates, bookmarks, search, and a finished-books filter.
+- **Private by design** — books, audio, model weights, and reading history stay on your machine and are excluded from version control.
+
+## License
+
+Released under the [MIT License](LICENSE). You are free to use, modify, and distribute this project with attribution.
+
 ## Quick start (fresh clone)
 
 Requirements:
