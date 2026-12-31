@@ -49,7 +49,7 @@ import { QuizDashboard, QuizSection } from './components/Quiz';
 import type { QuizAttempt } from './components/Quiz';
 import { useTts } from './hooks/useTts';
 import { useAppearance } from './appearance';
-import { clamp, countWords, fmtMinutes, stripTags } from './lib/text';
+import { clamp, countWords, fmtDuration, fmtMinutes, stripTags } from './lib/text';
 import { nextRecord } from './lib/quiz';
 
 const DEFAULT_SETTINGS: Settings = {
@@ -1031,7 +1031,7 @@ export default function App({ bookId }: { bookId: string }) {
                 {chapter.start_page && <span>Pages {chapter.start_label || chapter.start_page}{chapter.end_page !== chapter.start_page ? `–${chapter.end_label || chapter.end_page}` : ''}</span>}
                 {hasText && <span>{fmtMinutes(words)}</span>}
                 {chapterPagesLeft !== null && <span>Chapter {displayPct}% · {chapterPagesLeft} {chapterPagesLeft === 1 ? 'page' : 'pages'} left</span>}
-                {bookStats.pagesTotal > 0 && <span>Book {bookStats.percent}% · {bookStats.pagesLeft} {bookStats.pagesLeft === 1 ? 'page' : 'pages'} left · {bookStats.minutesLeft > 0 ? `~${bookStats.minutesLeft} min left` : 'Finished'}</span>}
+                {bookStats.pagesTotal > 0 && <span>Book {bookStats.percent}% · {bookStats.pagesLeft} {bookStats.pagesLeft === 1 ? 'page' : 'pages'} left · {bookStats.minutesLeft > 0 ? `~${fmtDuration(bookStats.minutesLeft * 60)} left` : 'Finished'}</span>}
               </div>
               <div className="reader-actions">
                 {hasText && <button className="btn-primary" onClick={startListening}><Headphones size={16} /> Read aloud</button>}

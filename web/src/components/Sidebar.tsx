@@ -88,7 +88,7 @@ export function Sidebar({
               <span>pages left</span>
             </div>
             <div>
-              <strong>{stats.minutesLeft > 0 ? `${stats.minutesLeft} min` : 'Done'}</strong>
+              <strong>{stats.minutesLeft > 0 ? fmtDuration(stats.minutesLeft * 60) : 'Done'}</strong>
               <span>time left</span>
             </div>
             <div>
