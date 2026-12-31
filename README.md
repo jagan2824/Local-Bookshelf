@@ -85,6 +85,7 @@ The repository contains only source code. The following are in `.gitignore` and 
 - `P` — start read-aloud or toggle play/pause
 - `J` — jump/scroll to the paragraph currently being read aloud
 - `Ctrl/⌘+K` — search in chapter
+- `?` — open the shortcut guide
 - `Esc` — close dialogs or panels
 
 The floating player also has a **Jump to current paragraph** button beside the auto-scroll toggle.

@@ -1,4 +1,4 @@
-import { LibraryBig, PanelLeft, Search, SlidersHorizontal } from 'lucide-react';
+import { Keyboard, LibraryBig, PanelLeft, Search, SlidersHorizontal } from 'lucide-react';
 
 interface Props {
   percent: number;
@@ -8,10 +8,12 @@ interface Props {
   onMenu: () => void;
   onSearch: () => void;
   onSettings: () => void;
+  onShortcuts: () => void;
   settingsOpen: boolean;
+  shortcutsOpen: boolean;
 }
 
-export function TopBar({ percent, bookTitle, chapterLabel, sidebarOpen, onMenu, onSearch, onSettings, settingsOpen }: Props) {
+export function TopBar({ percent, bookTitle, chapterLabel, sidebarOpen, onMenu, onSearch, onSettings, onShortcuts, settingsOpen, shortcutsOpen }: Props) {
   return (
     <header className="topbar reader-topbar">
       <div className="topbar-left">
@@ -32,6 +34,10 @@ export function TopBar({ percent, bookTitle, chapterLabel, sidebarOpen, onMenu, 
           <Search size={15} />
           <span className="sp-text">Find in chapter</span>
           <kbd>{navigator.platform.includes('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
+        </button>
+        <button className={`icon-btn ${shortcutsOpen ? 'active' : ''}`} onClick={onShortcuts}
+          aria-label="Keyboard shortcuts" aria-expanded={shortcutsOpen} title="Keyboard shortcuts (?)">
+          <Keyboard size={17} />
         </button>
         <button className={`icon-btn ${settingsOpen ? 'active' : ''}`} onClick={onSettings}
           aria-label="Reading settings" aria-expanded={settingsOpen} title="Reading settings">

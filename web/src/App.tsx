@@ -43,6 +43,7 @@ import { TopBar } from './components/TopBar';
 import { SearchModal } from './components/SearchModal';
 import { TtsPlayer } from './components/TtsPlayer';
 import { SettingsPanel } from './components/SettingsPanel';
+import { ShortcutHelp } from './components/ShortcutHelp';
 import { VideoExplainerCard, VideoModal } from './components/VideoExplainer';
 import { QuizDashboard, QuizSection } from './components/Quiz';
 import type { QuizAttempt } from './components/Quiz';
@@ -187,6 +188,7 @@ export default function App({ bookId }: { bookId: string }) {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => window.innerWidth > 1100);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -707,7 +709,8 @@ export default function App({ bookId }: { bookId: string }) {
         return;
       }
       if (k === 'escape') {
-        if (videoOpen) setVideoOpen(false);
+        if (shortcutsOpen) setShortcutsOpen(false);
+        else if (videoOpen) setVideoOpen(false);
         else if (lightbox) setLightbox(null);
         else if (settingsOpen) setSettingsOpen(false);
         return;
@@ -716,6 +719,14 @@ export default function App({ bookId }: { bookId: string }) {
       const target = e.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"], dialog, .quiz-section')) return;
       if (searchOpen || settingsOpen || dashboardOpen || lightbox || videoOpen) return;
+
+      // ? opens the keyboard shortcut guide.
+      if (k === '?') {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+      if (shortcutsOpen) return;
 
       // Space passes to the next sentence while read-aloud is active; Shift+Space goes back.
       if (e.code === 'Space') {
@@ -740,7 +751,7 @@ export default function App({ bookId }: { bookId: string }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox, settingsOpen, videoOpen, searchOpen, dashboardOpen, tts, startListening]);
+  }, [lightbox, settingsOpen, videoOpen, searchOpen, dashboardOpen, shortcutsOpen, tts, startListening]);
 
   /** Click on any word → start narration from the sentence that contains it. */
   const handleProseClick = useCallback(
@@ -913,7 +924,9 @@ export default function App({ bookId }: { bookId: string }) {
         onMenu={() => setSidebarOpen((v) => !v)}
         onSearch={() => setSearchOpen(true)}
         onSettings={() => setSettingsOpen((v) => !v)}
+        onShortcuts={() => setShortcutsOpen((v) => !v)}
         settingsOpen={settingsOpen}
+        shortcutsOpen={shortcutsOpen}
       />
 
       {book && chapter && (
@@ -1034,6 +1047,8 @@ export default function App({ bookId }: { bookId: string }) {
         onPick={onSearchPick}
         placeholder="Find in chapter…"
       />
+
+      <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       {lightbox && (
         <div className="lightbox" onMouseDown={() => setLightbox(null)}>

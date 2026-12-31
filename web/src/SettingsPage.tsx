@@ -193,6 +193,20 @@ export default function SettingsPage() {
             </>
           ) : <p className="library-message">Add a book to generate narration.</p>}
         </section>
+
+        <section className="settings-section" aria-labelledby="shortcuts-settings-title">
+          <h2 id="shortcuts-settings-title">Keyboard shortcuts</h2>
+          <p className="shortcut-intro">Use these while reading. The shortcut guide is also available from the keyboard button in the reader toolbar or by pressing <kbd>?</kbd>.</p>
+          <dl className="shortcut-list">
+            <div><dt><kbd>Space</kbd></dt><dd>Pass to the next sentence while reading aloud</dd></div>
+            <div><dt><kbd>Shift</kbd> + <kbd>Space</kbd></dt><dd>Previous sentence</dd></div>
+            <div><dt><kbd>P</kbd></dt><dd>Start read-aloud, or play / pause</dd></div>
+            <div><dt><kbd>J</kbd></dt><dd>Jump to the paragraph being read aloud</dd></div>
+            <div><dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd></dt><dd>Search in the current chapter</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>Open the keyboard shortcut guide</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Close dialogs, search, or settings panels</dd></div>
+          </dl>
+        </section>
       </main>
     </div>
   );
