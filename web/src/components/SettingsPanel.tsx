@@ -102,22 +102,6 @@ export function SettingsPanel({ settings, onChange, onClose }: Props) {
         />
       </div>
 
-      <div className="sp-group sp-toggle-row">
-        <div>
-          <div className="sp-label" style={{ marginBottom: 2 }}>
-            Follow narration
-          </div>
-          <div className="sp-help">Auto-scroll to the sentence being read aloud</div>
-        </div>
-        <button
-          className={`switch ${settings.followTts ? 'on' : ''}`}
-          onClick={() => onChange({ followTts: !settings.followTts })}
-          aria-label="Toggle follow narration"
-        >
-          <span />
-        </button>
-      </div>
-
       <div className="sp-foot"><a href="/settings">Open all settings</a></div>
     </div>
   );

@@ -133,7 +133,6 @@ export interface Settings {
   fontSize: number;
   lineHeight: number;
   width: number;
-  followTts: boolean;
 }
 
 export type Theme = 'light' | 'dark' | 'sepia' | 'midnight' | 'ocean' | 'forest' | 'rose' | 'contrast';

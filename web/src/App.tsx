@@ -58,7 +58,6 @@ const DEFAULT_SETTINGS: Settings = {
   fontSize: 19,
   lineHeight: 1.68,
   width: 690,
-  followTts: true,
 };
 
 function loadSettings(): Settings {
@@ -300,7 +299,7 @@ export default function App({ bookId }: { bookId: string }) {
   const tts = useTts(
     () => articleRef.current,
     () => chapter?.id || null,
-    settings.followTts,
+    true,
     bookId,
     handleNarrationEnd,
   );
@@ -617,15 +616,13 @@ export default function App({ bookId }: { bookId: string }) {
     [quizzes, showToast],
   );
 
-  // --- settings persistence + TTS follow sync --------------------------------
+  // --- settings persistence ---------------------------------------------------
   useEffect(() => {
     try {
       localStorage.setItem('evals-reader-settings', JSON.stringify(settings));
     } catch {
       /* ignore */
     }
-    tts.setFollow(settings.followTts);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings]);
 
   // --- actions ---------------------------------------------------------------

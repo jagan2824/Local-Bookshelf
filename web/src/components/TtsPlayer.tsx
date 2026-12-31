@@ -1,5 +1,4 @@
 import {
-  ArrowDownToLine,
   LoaderCircle,
   Pause,
   Play,
@@ -15,7 +14,7 @@ const SPEEDS = [0.75, 1, 1.15, 1.3, 1.5, 1.75];
 
 export function TtsPlayer({ tts }: { tts: TtsController }) {
   if (tts.status === 'idle') return null;
-  const { status, units, index, voice, speed, follow, error, info } = tts;
+  const { status, units, index, voice, speed, error, info } = tts;
   const unit = units[index];
   const usingSavedKokoro = unit?.kind === 'manifest' && unit.engine === 'Kokoro';
   const usingDeviceVoice = info?.live_tts === false && unit?.kind !== 'manifest';
@@ -106,14 +105,6 @@ export function TtsPlayer({ tts }: { tts: TtsController }) {
               aria-label="Jump to current paragraph"
             >
               <LocateFixed size={16} />
-            </button>
-            <button
-              className={`tp-btn small ${follow ? 'on' : ''}`}
-              onClick={() => tts.setFollow(!follow)}
-              title={follow ? 'Auto-scroll is on — following current sentence' : 'Auto-scroll is off'}
-              aria-label="Toggle auto-scroll"
-            >
-              <ArrowDownToLine size={16} />
             </button>
             <button className="tp-btn small" onClick={tts.stop} title="Stop reading" aria-label="Stop reading">
               <Square size={14} fill="currentColor" />

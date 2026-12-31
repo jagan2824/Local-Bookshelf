@@ -88,7 +88,7 @@ The repository contains only source code. The following are in `.gitignore` and 
 - `?` — open the shortcut guide
 - `Esc` — close dialogs or panels
 
-The floating player also has a **Jump to current paragraph** button beside the auto-scroll toggle.
+The floating player also has a **Jump to current paragraph** button. Auto-scroll to the sentence being read aloud is always on while listening.
 
 ## Configuration
 
